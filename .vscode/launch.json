@@ -1,0 +1,46 @@
+{
+    "version": "0.2.0",
+    "compounds": [
+        {
+            // Main + renderer 是一个 复合任务，可以同时执行上述任务。
+            "name": "Main + renderer",
+            "configurations": [
+                "Main",
+                "Renderer"
+            ],
+            "stopAll": true
+        }
+    ],
+    "configurations": [
+        {
+            // 调试渲染器进程
+            "name": "Renderer",
+            "port": 9222,
+            // 因为后者是由主进程创建的，我们要把它 “绑定” 到主进程上 ()"request": "attach"，而不是创建一个新的
+            "request": "attach",
+            // 渲染器是 web 进程，因此要选择 chrome 调试器。
+            "type": "chrome",
+            "webRoot": "${workspaceFolder}"
+        },
+        {
+            // 用来运行主程序
+            "name": "Main",
+            // 我们将把调试器绑定到那个端口来调试 renderer 。 
+            // 因为主进程是 Node.js 进程，类型被设置为 node。
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron",
+            "windows": {
+                "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron.cmd"
+            },
+            // 并且暴露出 9222 端口用于远程调试 (--remote-debugging-port=9222) 
+            "args": [
+                ".",
+                "--remote-debugging-port=9222"
+            ],
+            "outputCapture": "std",
+            "console": "integratedTerminal"
+        }
+    ]
+}
